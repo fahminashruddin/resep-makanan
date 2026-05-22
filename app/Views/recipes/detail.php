@@ -1,13 +1,26 @@
 <?= view('layout/header') ?>
 
 <div class="recipe-detail-container container">
+    <?php if (session()->getFlashdata('success')): ?>
+        <div class="notice notice-success"><?= esc(session()->getFlashdata('success')) ?></div>
+    <?php endif; ?>
+
+    <?php if (session()->getFlashdata('error')): ?>
+        <div class="notice notice-error"><?= esc(session()->getFlashdata('error')) ?></div>
+    <?php endif; ?>
+
+    <?php if (session()->getFlashdata('info')): ?>
+        <div class="notice notice-info"><?= esc(session()->getFlashdata('info')) ?></div>
+    <?php endif; ?>
+
     <div class="back-navigation">
         <a href="<?= base_url() ?>" class="btn-back">
-            <span class="arrow">←</span> Kembali ke Daftar Resep
+            <span class="arrow">&lt;-</span> Kembali ke Daftar Resep
         </a>
     </div>
 
-    <?php 
+    <?php
+        $recipeId = $recipe['id'] ?? '';
         $recipeName = $recipe['name'] ?? $recipe['title'] ?? 'Resep Masakan';
         $recipeDesc = $recipe['description'] ?? 'Detail resep masakan Nusantara tradisional.';
         $recipeImg = $recipe['image'] ?? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80';
@@ -24,50 +37,56 @@
             <p class="recipe-desc-detail"><?= esc($recipeDesc) ?></p>
             <div class="recipe-meta-icons">
                 <div class="meta-item">
-                    <span class="icon">⏱️</span>
+                    <span class="icon">Waktu</span>
                     <div>
                         <span class="meta-label">Waktu Masak</span>
                         <span class="meta-value">45 - 60 Menit</span>
                     </div>
                 </div>
                 <div class="meta-item">
-                    <span class="icon">🍽️</span>
+                    <span class="icon">Porsi</span>
                     <div>
                         <span class="meta-label">Porsi</span>
                         <span class="meta-value">3 - 4 Orang</span>
                     </div>
                 </div>
                 <div class="meta-item">
-                    <span class="icon">🌶️</span>
+                    <span class="icon">Level</span>
                     <div>
                         <span class="meta-label">Tingkat Kesulitan</span>
                         <span class="meta-value">Sedang</span>
                     </div>
                 </div>
             </div>
+
+            <form class="favorite-form" action="<?= site_url('favorit/simpan') ?>" method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="recipe_id" value="<?= esc($recipeId) ?>">
+                <input type="hidden" name="recipe_name" value="<?= esc($recipeName) ?>">
+                <input type="hidden" name="image_url" value="<?= esc($recipeImg) ?>">
+                <button type="submit" class="btn-cta">Simpan ke Favorit</button>
+            </form>
         </div>
     </div>
 
     <div class="recipe-content-grid">
-        <!-- Ingredients Section -->
         <section class="ingredients-section card-box">
             <div class="section-title-wrapper">
-                <span class="section-icon">🛒</span>
+                <span class="section-icon">Bahan</span>
                 <h2 class="section-title-text">Bahan-Bahan</h2>
             </div>
-            <p class="section-helper">Sentuh/klik bahan untuk mencoret yang sudah siap.</p>
-            
+            <p class="section-helper">Klik bahan untuk mencoret yang sudah siap.</p>
+
             <?php if (empty($ingredients)): ?>
                 <p class="empty-data-msg">Bahan-bahan resep tidak tersedia.</p>
             <?php else: ?>
                 <ul class="ingredients-list">
                     <?php foreach ($ingredients as $ing): ?>
                         <?php
-                            // Handle array or object structure for maximum API compatibility
                             $ingName = is_array($ing) ? ($ing['name'] ?? $ing['ingredient'] ?? '') : ($ing->name ?? $ing->ingredient ?? '');
                             $ingAmount = is_array($ing) ? ($ing['amount'] ?? $ing['quantity'] ?? '') : ($ing->amount ?? $ing->quantity ?? '');
                         ?>
-                        <?php if (!empty($ingName)): ?>
+                        <?php if (! empty($ingName)): ?>
                             <li class="ingredient-item" onclick="toggleIngredient(this)">
                                 <span class="checkbox-mock"></span>
                                 <span class="ingredient-text">
@@ -80,25 +99,23 @@
             <?php endif; ?>
         </section>
 
-        <!-- Steps Section -->
         <section class="steps-section card-box">
             <div class="section-title-wrapper">
-                <span class="section-icon">🍳</span>
+                <span class="section-icon">Langkah</span>
                 <h2 class="section-title-text">Langkah Pembuatan</h2>
             </div>
             <p class="section-helper">Tandai langkah yang sudah diselesaikan agar tidak terlewat.</p>
-            
+
             <?php if (empty($steps)): ?>
                 <p class="empty-data-msg">Langkah-langkah pembuatan tidak tersedia.</p>
             <?php else: ?>
                 <ol class="steps-list">
                     <?php foreach ($steps as $index => $st): ?>
                         <?php
-                            // Handle array or object structure for maximum API compatibility
                             $stepText = is_array($st) ? ($st['step'] ?? $st['description'] ?? $st['text'] ?? '') : ($st->step ?? $st->description ?? $st->text ?? '');
                             $stepNum = is_array($st) ? ($st['num'] ?? $st['step_number'] ?? ($index + 1)) : ($st->num ?? $st->step_number ?? ($index + 1));
                         ?>
-                        <?php if (!empty($stepText)): ?>
+                        <?php if (! empty($stepText)): ?>
                             <li class="step-item" onclick="toggleStep(this)">
                                 <div class="step-badge"><?= esc($stepNum) ?></div>
                                 <div class="step-content">
@@ -114,11 +131,38 @@
 </div>
 
 <style>
+    .notice {
+        padding: 14px 18px;
+        border-radius: var(--radius-md);
+        margin-bottom: 24px;
+        font-size: 14px;
+        font-weight: 700;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-card);
+    }
+
+    .notice-success {
+        color: #24543a;
+        border-color: rgba(74, 116, 92, 0.25);
+        background-color: rgba(74, 116, 92, 0.08);
+    }
+
+    .notice-error {
+        color: #9f2d19;
+        border-color: rgba(224, 90, 54, 0.25);
+        background-color: rgba(224, 90, 54, 0.08);
+    }
+
+    .notice-info {
+        color: #7a4b12;
+        border-color: rgba(221, 161, 46, 0.3);
+        background-color: rgba(221, 161, 46, 0.1);
+    }
+
     .recipe-detail-container {
         padding: 40px 24px 80px;
     }
 
-    /* Back Navigation */
     .back-navigation {
         margin-bottom: 24px;
     }
@@ -147,7 +191,6 @@
         display: inline-block;
     }
 
-    /* Hero Card */
     .recipe-hero-card {
         background-color: var(--bg-card);
         border-radius: var(--radius-lg);
@@ -219,7 +262,6 @@
         margin-bottom: 30px;
     }
 
-    /* Meta Icons */
     .recipe-meta-icons {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -235,14 +277,18 @@
     }
 
     .meta-item .icon {
-        font-size: 24px;
+        font-size: 11px;
         background-color: var(--bg-main);
-        width: 44px;
+        min-width: 48px;
         height: 44px;
+        padding: 0 10px;
         border-radius: 50px;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-weight: 800;
+        color: var(--primary);
+        text-transform: uppercase;
     }
 
     .meta-label {
@@ -260,7 +306,10 @@
         color: var(--text-main);
     }
 
-    /* Content Grid */
+    .favorite-form {
+        margin-top: 28px;
+    }
+
     .recipe-content-grid {
         display: grid;
         grid-template-columns: 1fr 1.5fr;
@@ -284,7 +333,11 @@
     }
 
     .section-icon {
-        font-size: 24px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
     }
 
     .section-title-text {
@@ -300,7 +353,6 @@
         margin-bottom: 24px;
     }
 
-    /* Ingredients List */
     .ingredients-list {
         list-style: none;
         display: flex;
@@ -343,7 +395,6 @@
         transition: var(--transition-smooth);
     }
 
-    /* Ingredient Checked State */
     .ingredient-item.checked {
         opacity: 0.6;
         background-color: var(--bg-main);
@@ -355,10 +406,10 @@
     }
 
     .ingredient-item.checked .checkbox-mock::after {
-        content: '✓';
+        content: 'ok';
         position: absolute;
         color: white;
-        font-size: 12px;
+        font-size: 9px;
         font-weight: bold;
         top: 50%;
         left: 50%;
@@ -370,7 +421,6 @@
         color: var(--text-muted);
     }
 
-    /* Steps List */
     .steps-list {
         list-style: none;
         display: flex;
@@ -422,7 +472,6 @@
         transition: var(--transition-smooth);
     }
 
-    /* Step Checked State */
     .step-item.checked {
         border-color: var(--border-color);
         background-color: var(--bg-main);
@@ -449,11 +498,11 @@
         .recipe-hero-card {
             grid-template-columns: 1fr;
         }
-        
+
         .recipe-hero-image-wrapper {
             min-height: 300px;
         }
-        
+
         .recipe-content-grid {
             grid-template-columns: 1fr;
             gap: 30px;
@@ -464,16 +513,16 @@
         .recipe-hero-info {
             padding: 24px;
         }
-        
+
         .recipe-title-detail {
             font-size: 28px;
         }
-        
+
         .recipe-meta-icons {
             grid-template-columns: 1fr;
             gap: 16px;
         }
-        
+
         .card-box {
             padding: 24px;
         }
@@ -481,23 +530,19 @@
 </style>
 
 <script>
-    // Toggle ingredient checked state
     function toggleIngredient(element) {
         element.classList.toggle('checked');
-        
-        // Dynamic micro-interaction effect
-        if(element.classList.contains('checked')) {
+
+        if (element.classList.contains('checked')) {
             element.style.transform = 'scale(0.98)';
             setTimeout(() => { element.style.transform = 'none'; }, 100);
         }
     }
 
-    // Toggle cooking step completed state
     function toggleStep(element) {
         element.classList.toggle('checked');
-        
-        // Dynamic micro-interaction effect
-        if(element.classList.contains('checked')) {
+
+        if (element.classList.contains('checked')) {
             element.style.transform = 'scale(0.99)';
             setTimeout(() => { element.style.transform = 'none'; }, 100);
         }

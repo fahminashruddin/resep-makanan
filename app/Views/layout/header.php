@@ -253,6 +253,8 @@
                 <li><a href="<?= base_url() ?>" class="nav-link">Beranda</a></li>
                 <li><a href="<?= base_url() ?>?search=Nasi" class="nav-link">Nasi Goreng</a></li>
                 <li><a href="<?= base_url() ?>?search=Sate" class="nav-link">Sate</a></li>
+                <li><a href="<?= base_url('favorit') ?>" class="nav-link">Favorit</a></li>
+                <li><a href="<?= base_url('riwayat-pencarian') ?>" class="nav-link">Riwayat</a></li>
                 <li><a href="https://food-api-v10.vercel.app/api/recipes" target="_blank" class="btn-cta">
                     API Status
                 </a></li>

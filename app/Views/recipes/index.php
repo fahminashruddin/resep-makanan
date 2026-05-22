@@ -2,15 +2,15 @@
 
 <div class="hero-section">
     <div class="container hero-container">
-        <div class="hero-badge">Indonesian Culinary 🍲</div>
+        <div class="hero-badge">Indonesian Culinary</div>
         <h1 class="hero-title">Temukan Rahasia Kuliner Nusantara</h1>
         <p class="hero-subtitle">
             Koleksi resep masakan tradisional dari berbagai penjuru Indonesia, dikurasi khusus untuk menghasilkan hidangan yang autentik dan lezat di rumah Anda.
         </p>
-        
+
         <form action="<?= base_url() ?>" method="get" class="search-form">
             <div class="search-wrapper">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon">Cari</span>
                 <input type="text" name="search" placeholder="Cari resep masakan... (misal: Rendang, Sate, Soto)" value="<?= esc($search ?? '') ?>" required autocomplete="off">
                 <button type="submit" class="search-btn">Cari Resep</button>
             </div>
@@ -19,10 +19,22 @@
 </div>
 
 <div class="container main-content">
+    <?php if (session()->getFlashdata('success')): ?>
+        <div class="notice notice-success"><?= esc(session()->getFlashdata('success')) ?></div>
+    <?php endif; ?>
+
+    <?php if (session()->getFlashdata('error')): ?>
+        <div class="notice notice-error"><?= esc(session()->getFlashdata('error')) ?></div>
+    <?php endif; ?>
+
+    <?php if (session()->getFlashdata('info')): ?>
+        <div class="notice notice-info"><?= esc(session()->getFlashdata('info')) ?></div>
+    <?php endif; ?>
+
     <?php if ($search): ?>
         <div class="search-results-info">
             <p>Hasil pencarian untuk kata kunci: <strong>"<?= esc($search) ?>"</strong></p>
-            <a href="<?= base_url() ?>" class="btn-clear-search">✕ Bersihkan Pencarian</a>
+            <a href="<?= base_url() ?>" class="btn-clear-search">Bersihkan Pencarian</a>
         </div>
     <?php endif; ?>
 
@@ -33,7 +45,7 @@
 
     <?php if (empty($recipes)): ?>
         <div class="empty-state">
-            <div class="empty-icon">🍳</div>
+            <div class="empty-icon">Resep</div>
             <h3>Resep Tidak Ditemukan</h3>
             <p>Maaf, kami tidak dapat menemukan resep dengan kata kunci "<strong><?= esc($search) ?></strong>". Silakan coba kata kunci lain seperti "Sate", "Soto", atau "Rendang".</p>
             <a href="<?= base_url() ?>" class="btn-cta">Lihat Semua Resep</a>
@@ -41,7 +53,7 @@
     <?php else: ?>
         <div class="recipe-grid">
             <?php foreach ($recipes as $recipe): ?>
-                <?php 
+                <?php
                     $recipeId = $recipe['id'] ?? '';
                     $recipeName = $recipe['name'] ?? $recipe['title'] ?? 'Resep Tanpa Nama';
                     $recipeDesc = $recipe['description'] ?? 'Resep masakan khas Nusantara lezat dan gurih.';
@@ -58,9 +70,9 @@
                         <h3 class="recipe-card-title"><?= esc($recipeName) ?></h3>
                         <p class="recipe-card-desc"><?= esc($recipeDesc) ?></p>
                         <div class="recipe-card-footer">
-                            <a href="<?= base_url('recipe/' . esc($recipeId)) ?>" class="recipe-card-btn">
-                                Lihat Resep 
-                                <span class="arrow-icon">→</span>
+                            <a href="<?= base_url('recipe/' . rawurlencode($recipeId)) ?>" class="recipe-card-btn">
+                                Lihat Resep
+                                <span class="arrow-icon">-&gt;</span>
                             </a>
                         </div>
                     </div>
@@ -71,9 +83,36 @@
 </div>
 
 <style>
-    /* Hero Section */
+    .notice {
+        padding: 14px 18px;
+        border-radius: var(--radius-md);
+        margin-bottom: 24px;
+        font-size: 14px;
+        font-weight: 700;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-card);
+    }
+
+    .notice-success {
+        color: #24543a;
+        border-color: rgba(74, 116, 92, 0.25);
+        background-color: rgba(74, 116, 92, 0.08);
+    }
+
+    .notice-error {
+        color: #9f2d19;
+        border-color: rgba(224, 90, 54, 0.25);
+        background-color: rgba(224, 90, 54, 0.08);
+    }
+
+    .notice-info {
+        color: #7a4b12;
+        border-color: rgba(221, 161, 46, 0.3);
+        background-color: rgba(221, 161, 46, 0.1);
+    }
+
     .hero-section {
-        background: linear-gradient(135deg, #2b1f1c 0%, #1f1412 100%), 
+        background: linear-gradient(135deg, #2b1f1c 0%, #1f1412 100%),
                     url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&auto=format&fit=crop&q=40');
         background-size: cover;
         background-position: center;
@@ -125,7 +164,6 @@
         font-weight: 400;
     }
 
-    /* Search Form */
     .search-form {
         width: 100%;
         max-width: 680px;
@@ -148,9 +186,12 @@
     }
 
     .search-icon {
-        font-size: 20px;
+        font-size: 12px;
         padding: 0 16px;
         color: var(--text-muted);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
     }
 
     .search-wrapper input {
@@ -185,12 +226,10 @@
         box-shadow: 0 6px 14px rgba(224, 90, 54, 0.3);
     }
 
-    /* Main Content */
     .main-content {
         padding: 60px 24px 80px;
     }
 
-    /* Search Results Info */
     .search-results-info {
         display: flex;
         justify-content: space-between;
@@ -221,7 +260,6 @@
         color: var(--primary-hover);
     }
 
-    /* Section Header */
     .section-header {
         margin-bottom: 40px;
     }
@@ -241,14 +279,12 @@
         border-radius: 2px;
     }
 
-    /* Recipe Grid */
     .recipe-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
         gap: 32px;
     }
 
-    /* Recipe Card */
     .recipe-card {
         background-color: var(--bg-card);
         border-radius: var(--radius-lg);
@@ -365,7 +401,6 @@
         display: inline-block;
     }
 
-    /* Empty State */
     .empty-state {
         text-align: center;
         padding: 80px 24px;
@@ -377,7 +412,9 @@
     }
 
     .empty-icon {
-        font-size: 64px;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--primary);
         margin-bottom: 24px;
     }
 
@@ -399,20 +436,24 @@
         .hero-title {
             font-size: 32px;
         }
+
         .hero-subtitle {
             font-size: 15px;
         }
+
         .search-wrapper {
             border-radius: 24px;
             flex-direction: column;
             padding: 12px;
             gap: 12px;
         }
+
         .search-wrapper input {
             width: 100%;
             padding: 4px 12px;
             text-align: center;
         }
+
         .search-btn {
             width: 100%;
         }
