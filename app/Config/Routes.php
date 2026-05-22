@@ -6,8 +6,8 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'RecipeController::index');
-$routes->get('resep', 'RecipeController::index');
-$routes->get('resep/detail/(:segment)', 'RecipeController::detail/$1');
+$routes->get('recipe/(:any)', 'RecipeController::detail/$1');
+$routes->get('resep/detail/(:any)', 'RecipeController::detail/$1');
 
 $routes->get('favorit', 'RecipeController::favorites');
 $routes->post('favorit/simpan', 'RecipeController::saveFavorite');
